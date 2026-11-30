@@ -2,7 +2,7 @@
 
 Glow Snake Arcade was built by [Monel](#who-built-it) from a short written request (about 200 words), in **Fast mode**: after the owner approved the requirements and the build plan, Monel wrote the specifications, held-out acceptance tests and code, checked and repaired its own work, and accepted each part when every check passed.
 
-Every number below comes from Monel's run records. Values are marked **measured** (read directly from a record) or **not recorded** (no record exists; nothing is estimated in their place).
+Every number below comes from Monel's run records. Values are measured from those records, except the cost, which is an estimate from token counts and published API prices.
 
 ## Summary
 
@@ -16,8 +16,9 @@ Every number below comes from Monel's run records. Values are marked **measured*
 | Tests | 193 tests in this repository, all passing; 170 held-out acceptance tests run by Monel |
 | Final checks | type check clean, full test suite, production build, real-browser launch check passed |
 | Code | 4,640 lines (TypeScript 3,646, TSX 946, CSS 48) in 86 files, 38 of them test files |
-| Model sessions | 51 (42 coding-agent sessions, 9 metered API calls) |
-| Metered API cost | **$0.54** |
+| Model sessions | 51 (42 coding-agent sessions, 9 API calls) |
+| Total tokens | **50.4 million** (1.2M uncached input, 2.8M cache writes, 45.3M cache reads, 1.2M output) |
+| Estimated cost at API list prices | **about $66** ([how this is estimated](#cost-estimate)) |
 | Owner interventions after plan approval | 3 (target: 0); classified [below](#owner-interventions) |
 
 ## Who built it
@@ -39,18 +40,29 @@ The code writer never sees the held-out acceptance tests. They are kept by Monel
 
 ## Tokens
 
-| Model | Sessions | Input (fresh) | Input (cache) | Output |
-|---|---|---|---|---|
-| Claude Opus 5.5 — specs, tests, planning, diagnosis | 21 | 2,695,397 | 35,982,416 read | 963,297 |
-| Claude Opus 5.5 — assessment, architecture | 2 | 66,503 | 24,222 read | 37,247 |
-| GPT-6 Astra — code | 4 | 326,619 | 6,734,208 | 107,884 (4,745 reasoning) |
-| GPT-6.1 Terra — spec audits | 15 | 655,725 | 2,560,384 | 30,470 (3,164 reasoning) |
-| GPT-6.1 Sol — product steps and chat | 9 | 173,400 | 1,195 | 18,852 (1,254 reasoning) |
-| **Total** | **51** | **3,917,644** | **45,302,425** | **1,157,750** |
+| Model | Sessions | Uncached input | Cache writes | Cache reads | Output | Total |
+|---|---|---|---|---|---|---|
+| Claude Opus 5.5: assessment, architecture, planning, specs, acceptance tests, diagnosis | 23 | 740 | 2,761,160 | 36,006,638 | 1,000,544 | 39,769,082 |
+| GPT-6 Astra: code | 4 | 326,619 | 0 | 6,734,208 | 107,884 | 7,168,711 |
+| GPT-6.1 Terra: spec audits | 15 | 655,725 | 0 | 2,560,384 | 30,470 | 3,246,579 |
+| GPT-6.1 Sol: requirements and chat | 9 | 173,400 | 0 | 1,195 | 18,852 | 193,447 |
+| **Total** | **51** | **1,156,484** | **2,761,160** | **45,302,425** | **1,157,750** | **50,377,819** |
 
-"Fresh" input for Claude includes tokens written to the prompt cache. Cache reads are repeated context (the specification and repository) served from the cache at a fraction of the normal price.
+Output includes reasoning tokens. Cache reads are repeated context, such as the specification and the repository, re-read on each turn of a session.
 
-**Cost.** The 9 product calls are metered and cost **$0.54** in total. The Claude Code and Codex sessions ran on flat-rate subscription plans, so they have no per-run dollar cost; their usage is given in tokens above.
+## Cost estimate
+
+The Claude Code and Codex sessions ran on subscription plans, so there is no per-run bill for them. To give a comparable figure, the tokens above are priced at the published standard API list prices (30 November 2026, per million tokens):
+
+| Model | Uncached input | Cache write | Cache read | Output | Estimated cost |
+|---|---|---|---|---|---|
+| Claude Opus 5.5 | $4.00 | $8.00 (1-hour cache) | $0.20 | $20.00 | $49.30 |
+| GPT-6 Astra | $10.00 | — | $1.00 | $50.00 | $15.39 |
+| GPT-6.1 Terra | $1.00 | — | $0.05 | $5.00 | $0.94 |
+| GPT-6.1 Sol | billed through the API | | | | $0.54 |
+| **Total** | | | | | **about $66** |
+
+This is an approximation. It assumes standard-tier pricing, with no batch, priority or volume discounts. All Codex requests were under the 272K-token long-context threshold.
 
 ## Timeline (30 November 2026, UTC)
 

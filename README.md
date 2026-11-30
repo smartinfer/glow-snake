@@ -35,10 +35,11 @@ This game was built by **Monel** from a short written request (about 200 words).
 | Approved requirements to running game | 9 h 18 min, of which Monel worked 3 h 23 min |
 | Parts | 4, each accepted on its first build |
 | Tests | 193 in this repository, plus 170 held-out acceptance tests run by Monel |
-| Metered API cost | $0.54 (coding agents ran on subscription plans; tokens are reported instead) |
+| Tokens | 50.4 million across 51 model sessions |
+| Estimated cost at API list prices | about $66 (coding agents ran on subscription plans) |
 | Owner interventions after plan approval | 3 |
 
-Full details, including which model did what, token counts, a timeline and the interventions, are in [METRICS.md](METRICS.md). Each part's build report is in [docs/ccfd/](docs/ccfd/).
+Full details, including which model did what, token counts, the cost estimate, a timeline and the interventions, are in [METRICS.md](METRICS.md). Each part's build report is in [docs/ccfd/](docs/ccfd/).
 
 ## Project layout
 
