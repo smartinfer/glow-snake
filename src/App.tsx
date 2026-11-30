@@ -11,12 +11,13 @@ import { GameOverDialog } from './ui/GameOverDialog';
 import { CreditsDialog } from './ui/CreditsDialog';
 import { StorageNotice } from './ui/StorageNotice';
 import './ui/styles.css';
+import { createPreferenceStore, getBrowserStorage } from './storage/store';
 export function App(props: {
     session?: Session;
     createRenderer?: RendererFactory;
     frameSource?: FrameSource;
 } = {}) {
-    const [session] = useState(() => props.session ?? createSession({ audio: createNullAudio(), seed: (Math.random() * 2 ** 32) >>> 0 }));
+    const [session] = useState(() => props.session ?? createSession({ store: createPreferenceStore(getBrowserStorage()), audio: createNullAudio(), seed: (Math.random() * 2 ** 32) >>> 0 }));
     const [frames] = useState<FrameSource>(() => props.frameSource ?? { raf: cb => typeof window.requestAnimationFrame === 'function' ? window.requestAnimationFrame(cb) : 0, cancel: id => { if (typeof window.cancelAnimationFrame === 'function')
             window.cancelAnimationFrame(id); } });
     const [reducedMotion] = useState(() => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -37,5 +38,5 @@ export function App(props: {
     useEffect(() => { if (wasCreditsOpen.current && !creditsOpen)
         (opener.current?.isConnected ? opener.current : canvasRef.current)?.focus(); wasCreditsOpen.current = creditsOpen; }, [creditsOpen]);
     const controls = { onMode: session.selectMusic, onVolume: session.setVolume, onCredits };
-    return <div className="app"><div className="app-main" inert={modal} aria-hidden={modal ? 'true' : undefined}><Hud snapshot={snapshot} {...controls}/><StorageNotice /><GameCanvas session={session} createRenderer={props.createRenderer ?? realRenderer} frameSource={frames} reducedMotion={reducedMotion} paused={creditsOpen} canvasRef={canvasRef}/></div><div id="announcer" role="status" aria-live="polite" className="sr-only">{snapshot.announcement}</div>{snapshot.phase === 'ready' && <div aria-hidden={creditsOpen ? 'true' : undefined} inert={creditsOpen}><StartOverlay best={snapshot.best} snapshot={snapshot} {...controls} onPlay={async () => { await session.start(); canvasRef.current?.focus(); }}/></div>}{snapshot.phase === 'gameOver' && <GameOverDialog score={snapshot.score} best={snapshot.best} newBest={snapshot.newBest} onRestart={() => { session.restart(); canvasRef.current?.focus(); }}/>}{creditsOpen && <CreditsDialog onClose={closeCredits}/>}</div>;
+    return <div className="app"><div className="app-main" inert={modal} aria-hidden={modal ? 'true' : undefined}><Hud snapshot={snapshot} {...controls}/><StorageNotice status={snapshot.storageStatus}/><GameCanvas session={session} createRenderer={props.createRenderer ?? realRenderer} frameSource={frames} reducedMotion={reducedMotion} paused={creditsOpen} canvasRef={canvasRef}/></div><div id="announcer" role="status" aria-live="polite" className="sr-only">{snapshot.announcement}</div>{snapshot.phase === 'ready' && <div aria-hidden={creditsOpen ? 'true' : undefined} inert={creditsOpen}><StartOverlay best={snapshot.best} snapshot={snapshot} {...controls} onPlay={async () => { await session.start(); canvasRef.current?.focus(); }}/></div>}{snapshot.phase === 'gameOver' && <GameOverDialog score={snapshot.score} best={snapshot.best} newBest={snapshot.newBest} onRestart={() => { session.restart(); canvasRef.current?.focus(); }}/>}{creditsOpen && <CreditsDialog onClose={closeCredits}/>}</div>;
 }

@@ -7,7 +7,7 @@ const tick = (s: ReturnType<typeof createSession>) => s.tick({ kind: 'none' }, S
 // T30
 test("session: a new session is ready with page defaults", async () => {
     const { session: s, audio } = setup();
-    expect(s.getSnapshot()).toEqual({ phase: 'ready', score: 0, lives: 3, best: 0, protectedFor: 0, musicMode: 'arcade', volume: .6, audioAvailable: false, announcement: '', newBest: false });
+    expect(s.getSnapshot()).toEqual({ phase: 'ready', score: 0, lives: 3, best: 0, protectedFor: 0, musicMode: 'arcade', volume: .6, audioAvailable: false, announcement: '', newBest: false, storageStatus: 'unavailable' });
     expect(audio.calls).toEqual([{ op: 'setVolume', volume: .6 }]);
 });
 // T31

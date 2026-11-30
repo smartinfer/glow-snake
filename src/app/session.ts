@@ -1,5 +1,6 @@
 import { createGame, start, step, restart, isProtected, type GameState, type GameEvent, type PlayerIntent, type StepResult, type Phase } from '../game';
 import { MUSIC_MODES, type AudioPort, type MusicMode } from '../audio/port';
+import { createMemoryStore, type PreferenceStore, type StoreStatus } from '../storage/store';
 export const DEFAULT_MUSIC_MODE: MusicMode = 'arcade';
 export const DEFAULT_VOLUME = 0.6;
 export type SessionCore = {
@@ -19,6 +20,7 @@ export type HudSnapshot = {
     audioAvailable: boolean;
     announcement: string;
     newBest: boolean;
+    storageStatus: StoreStatus;
 };
 export interface Session {
     start(): Promise<void>;
@@ -30,19 +32,22 @@ export interface Session {
     getSnapshot(): HudSnapshot;
     subscribe(fn: () => void): () => void;
 }
-export function createSession({ audio, seed, core = { createGame, start, step, restart } }: {
+export function createSession({ audio, seed, core = { createGame, start, step, restart }, store = createMemoryStore() }: {
     audio: AudioPort;
     seed: number;
     core?: SessionCore;
+    store?: PreferenceStore;
 }): Session {
-    let game = core.createGame(seed), best = 0, bestAtGameStart = 0, musicMode = DEFAULT_MUSIC_MODE, volume = DEFAULT_VOLUME, audioAvailable = false, announcement = '', pendingStart: Promise<void> | null = null;
+    const p = store.load();
+    let game = core.createGame(seed), best = p.bestScore, bestAtGameStart = best, musicMode = p.musicMode, volume = p.volume, audioAvailable = false, announcement = '', pendingStart: Promise<void> | null = null;
     const listeners = new Set<() => void>();
-    const derive = (): HudSnapshot => ({ phase: game.phase, score: game.score, lives: game.lives, best, protectedFor: isProtected(game) ? Math.ceil(game.protectedFor * 10) / 10 : 0, musicMode, volume, audioAvailable, announcement, newBest: game.score > bestAtGameStart && game.score > 0 });
+    const derive = (): HudSnapshot => ({ phase: game.phase, score: game.score, lives: game.lives, best, protectedFor: isProtected(game) ? Math.ceil(game.protectedFor * 10) / 10 : 0, musicMode, volume, audioAvailable, announcement, newBest: game.score > bestAtGameStart && game.score > 0, storageStatus: store.status() });
     let snap = derive();
     const publish = () => { const next = derive(); if ((Object.keys(next) as (keyof HudSnapshot)[]).some(k => next[k] !== snap[k])) {
         snap = next;
         listeners.forEach(fn => fn());
     } };
+    const persist = () => { store.save({ bestScore: best, musicMode, volume }); };
     audio.setVolume(volume);
     return {
         start() { if (pendingStart)
@@ -82,7 +87,10 @@ export function createSession({ audio, seed, core = { createGame, start, step, r
                         break;
                 }
             }
+            const before = best;
             best = Math.max(best, game.score);
+            if (best > before)
+                persist();
             if (!wasBest && derive().newBest && bestAtGameStart > 0)
                 parts.push('New best score!');
             if (parts.length)
@@ -91,9 +99,9 @@ export function createSession({ audio, seed, core = { createGame, start, step, r
             return r.events;
         },
         selectMusic(m) { if (!MUSIC_MODES.includes(m))
-            return; musicMode = m; audio.setMusic(m); publish(); },
+            return; musicMode = m; audio.setMusic(m); persist(); publish(); },
         setVolume(v) { if (!Number.isFinite(v))
-            return; volume = Math.min(1, Math.max(0, v)); audio.setVolume(volume); publish(); },
+            return; volume = Math.min(1, Math.max(0, v)); audio.setVolume(volume); persist(); publish(); },
         game: () => game, getSnapshot: () => snap, subscribe(fn) { listeners.add(fn); return () => { listeners.delete(fn); }; },
     };
 }
