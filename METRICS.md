@@ -15,7 +15,7 @@ Every number below comes from Monel's run records. Values are measured from thos
 | Parts (waves) | 4, all accepted on the first build, no rebuilds |
 | Tests | 193 tests in this repository, all passing; 170 held-out acceptance tests run by Monel |
 | Final checks | type check clean, full test suite, production build, real-browser launch check passed |
-| Code | 4,640 lines (TypeScript 3,646, TSX 946, CSS 48) in 86 files, 38 of them test files |
+| Code | **4,640 lines** in 86 files: game 1,529 lines (48 files: TypeScript 1,316, TSX 165, CSS 48) and tests 3,111 lines (38 files). Non-blank lines in `src/` and `tests/`; config and lock files excluded |
 | Model sessions | 51 (42 coding-agent sessions, 9 API calls) |
 | Total tokens | **50.4 million** (1.2M uncached input, 2.8M cache writes, 45.3M cache reads, 1.2M output) |
 | Estimated cost at API list prices | **about $66** ([how this is estimated](#cost-estimate)) |

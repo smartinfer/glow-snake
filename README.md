@@ -33,6 +33,7 @@ This game was built by **Monel** from a short written request (about 200 words).
 | | |
 |---|---|
 | Approved requirements to running game | 9 h 18 min, of which Monel worked 3 h 23 min |
+| Code | 4,640 lines: 1,529 lines of game code and 3,111 lines of tests |
 | Parts | 4, each accepted on its first build |
 | Tests | 193 in this repository, plus 170 held-out acceptance tests run by Monel |
 | Tokens | 50.4 million across 51 model sessions |
