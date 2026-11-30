@@ -2,6 +2,8 @@
   "name": "react-vite-ts-starter",
   "private": true,
   "version": "1.0.0",
+  "author": "Anjan Goswami and Monel",
+  "license": "MIT",
   "type": "module",
   "engines": { "node": ">=22.23.2 <23" },
   "scripts": {

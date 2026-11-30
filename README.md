@@ -53,3 +53,12 @@ src/storage/  best score and preferences in localStorage, with fallback
 src/app/      game session tying the parts together
 src/ui/       React screens: start, HUD, game over, credits, notices
 ```
+
+## Authors
+
+- **Anjan Goswami**: product owner. Wrote the request, made the product decisions and approved the requirements and plan.
+- **Monel**: designed, specified, built and verified the software.
+
+## License
+
+[MIT](LICENSE)
