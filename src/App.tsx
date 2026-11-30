@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createSession, type Session } from './app/session';
-import { createNullAudio } from './audio/port';
+import { createWebAudio } from './sound/webAudio';
 import { createRenderer as realRenderer, type RendererFactory } from './render/renderer';
 import type { FrameSource } from './loop/loop';
 import { useSession } from './ui/useSession';
@@ -17,7 +17,7 @@ export function App(props: {
     createRenderer?: RendererFactory;
     frameSource?: FrameSource;
 } = {}) {
-    const [session] = useState(() => props.session ?? createSession({ store: createPreferenceStore(getBrowserStorage()), audio: createNullAudio(), seed: (Math.random() * 2 ** 32) >>> 0 }));
+    const [session] = useState(() => props.session ?? createSession({ store: createPreferenceStore(getBrowserStorage()), audio: createWebAudio(window), seed: (Math.random() * 2 ** 32) >>> 0 }));
     const [frames] = useState<FrameSource>(() => props.frameSource ?? { raf: cb => typeof window.requestAnimationFrame === 'function' ? window.requestAnimationFrame(cb) : 0, cancel: id => { if (typeof window.cancelAnimationFrame === 'function')
             window.cancelAnimationFrame(id); } });
     const [reducedMotion] = useState(() => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);

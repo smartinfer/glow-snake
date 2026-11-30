@@ -39,7 +39,7 @@ export function createSession({ audio, seed, core = { createGame, start, step, r
     store?: PreferenceStore;
 }): Session {
     const p = store.load();
-    let game = core.createGame(seed), best = p.bestScore, bestAtGameStart = best, musicMode = p.musicMode, volume = p.volume, audioAvailable = false, announcement = '', pendingStart: Promise<void> | null = null;
+    let game = core.createGame(seed), best = p.bestScore, bestAtGameStart = best, musicMode = p.musicMode, volume = p.volume, audioAvailable = audio.available(), announcement = '', pendingStart: Promise<void> | null = null;
     const listeners = new Set<() => void>();
     const derive = (): HudSnapshot => ({ phase: game.phase, score: game.score, lives: game.lives, best, protectedFor: isProtected(game) ? Math.ceil(game.protectedFor * 10) / 10 : 0, musicMode, volume, audioAvailable, announcement, newBest: game.score > bestAtGameStart && game.score > 0, storageStatus: store.status() });
     let snap = derive();

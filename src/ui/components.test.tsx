@@ -2,12 +2,13 @@ import { render, screen, fireEvent, cleanup, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import { Hud } from './Hud';
 import { StartOverlay } from './StartOverlay';
-import { AudioControls, MUSIC_PREVIEW_TEXT } from './AudioControls';
+import { AudioControls, AUDIO_UNAVAILABLE_TEXT } from './AudioControls';
 import { GameOverDialog } from './GameOverDialog';
 import { CreditsDialog, GRAPHICS_CREDIT_TEXT } from './CreditsDialog';
 import { StorageNotice, STORAGE_NOTICE_TEXT } from './StorageNotice';
 import { createSession } from '../app/session';
 import { createNullAudio } from '../audio/port';
+import { MUSIC_NOTICES } from '../sound/notices';
 afterEach(cleanup);
 const snapshot = () => createSession({ audio: createNullAudio(), seed: 2026 }).getSnapshot();
 const handlers = () => ({ onMode: vi.fn(), onVolume: vi.fn(), onCredits: vi.fn() });
@@ -41,7 +42,7 @@ test("StartOverlay: title, three instructions, best, audio controls, Credits and
     expect(screen.getByRole('button', { name: 'Play' })).toBeVisible();
 });
 // T48
-test("AudioControls: radios and slider reach their handlers with the preview label", async () => {
+test("AudioControls: radios and slider reach their handlers with the unavailable message", async () => {
     const h = handlers(), v = render(<AudioControls mode="arcade" volume={.6} available={false} {...h}/>);
     expect(screen.getByRole('group', { name: 'Music' })).toBeVisible();
     expect(screen.getByRole('radio', { name: 'Arcade' })).toBeChecked();
@@ -55,7 +56,7 @@ test("AudioControls: radios and slider reach their handlers with the preview lab
     expect(screen.getByText('60%')).toBeVisible();
     fireEvent.change(slider, { target: { value: '65' } });
     expect(h.onVolume).toHaveBeenCalledWith(.65);
-    expect(screen.getByText(MUSIC_PREVIEW_TEXT)).toBeVisible();
+    expect(screen.getByText(AUDIO_UNAVAILABLE_TEXT)).toBeVisible();
     expect(v.container.querySelector('input[type=file]')).toBeNull();
 });
 // T49
@@ -80,12 +81,12 @@ test("GameOverDialog: dialog semantics, scores, focus on Restart, focus kept ins
     expect(screen.queryByText('New best!')).toBeNull();
 });
 // T50
-test("CreditsDialog: graphics line, placeholder music lines, Close and Escape", async () => {
+test("CreditsDialog: graphics line, music licence notices, Close and Escape", async () => {
     const onClose = vi.fn();
     render(<CreditsDialog onClose={onClose}/>);
     expect(screen.getByRole('dialog', { name: 'Credits & licences' })).toBeVisible();
     expect(screen.getByText(GRAPHICS_CREDIT_TEXT)).toBeVisible();
-    expect(screen.getAllByRole('listitem').map(e => e.textContent)).toEqual(['Energetic arcade', 'Relaxing ambient', 'Retro 8-bit'].map(s => s + ': sample placeholder — track and licence notice not connected yet'));
+    expect(screen.getAllByRole('listitem').map(e => e.textContent)).toEqual(MUSIC_NOTICES.map(n => n.text));
     const close = screen.getByRole('button', { name: 'Close' });
     expect(close).toHaveFocus();
     fireEvent.click(close);
